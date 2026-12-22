@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AIPromax Admin</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2712%27 fill=%27%230b6e6e%27/%3E%3Cpath d=%27M14 35 24 12l10 23M18.5 27h11%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M36 9v8M32 13h8%27 stroke=%27white%27 stroke-width=%272.5%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* Tema gelap neon. Desain ini sengaja satu tema (gelap). */
+:root{color-scheme:dark;--bg:#070b14;--surface:#0e1626;--surface2:#16213a;--fg:#e9eef9;--muted:#8d9bb5;--line:rgba(148,170,215,.16);--accent:#38d5f0;--accent2:#8b5cf6;--accent-fg:#04222b;--grad:linear-gradient(135deg,#0891b2 0%,#7c3aed 100%);--tgrad:linear-gradient(135deg,#67e8f9 0%,#a78bfa 100%);--good:#4ade80;--warn:#fbbf24;--bad:#ff7b8a;--bar:rgba(7,11,20,.72);--glow1:rgba(56,213,240,.16);--glow2:rgba(139,92,246,.2);--grid:rgba(160,185,235,.045);--hi:rgba(255,255,255,.05);--shadow:0 12px 36px -12px rgba(0,0,0,.65)}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+::selection{background:color-mix(in srgb,var(--accent2) 45%,transparent)}
+html,body{margin:0;height:100%}
+body{background-color:var(--bg);background-image:radial-gradient(720px 420px at 4% -6%,var(--glow1),transparent 70%),radial-gradient(640px 420px at 102% 0,var(--glow2),transparent 70%),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:auto,auto,44px 44px,44px 44px;background-repeat:no-repeat,no-repeat,repeat,repeat;background-attachment:fixed;color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;text-wrap:balance;letter-spacing:-.015em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,30px) scale(1.15)}}
+.card,.m,.plan{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+.grid>:nth-child(2){animation-delay:.06s}.grid>:nth-child(3){animation-delay:.12s}.grid>:nth-child(4){animation-delay:.18s}.grid>:nth-child(5){animation-delay:.24s}
+
+.btn{background:var(--grad);color:#fff;border:0;border-radius:13px;padding:11px 18px;font-weight:600;box-shadow:0 10px 26px -10px color-mix(in srgb,var(--accent2) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.12)}
+.btn:active{transform:none}
+.btn.ghost{background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--hi)}
+.btn.danger{background:linear-gradient(135deg,#e5484d,#b4234a);color:#fff}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
+input,select,textarea{width:100%;background:rgba(5,9,18,.55);border:1px solid var(--line);border-radius:13px;padding:11px 14px;transition:border-color .15s,box-shadow .15s}
+select option{background:var(--surface);color:var(--fg)}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 18px -4px color-mix(in srgb,var(--accent) 50%,transparent)}
+input:disabled{opacity:.6}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.card{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 96%,#fff),var(--surface));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:inset 0 1px 0 var(--hi),var(--shadow)}
+.muted{color:var(--muted)}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.ok{color:var(--good);font-size:13px}
+.badge{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:600;background:var(--surface2);border:1px solid var(--line)}
+.badge.pro{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:color-mix(in srgb,var(--accent) 34%,transparent)}
+.badge.premium{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent);border-color:color-mix(in srgb,var(--warn) 34%,transparent)}
+.badge.paid{color:var(--good);background:color-mix(in srgb,var(--good) 13%,transparent);border-color:color-mix(in srgb,var(--good) 32%,transparent)}
+.badge.pending{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent);border-color:color-mix(in srgb,var(--warn) 34%,transparent)}
+.badge.expired,.badge.cancelled{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:color-mix(in srgb,var(--bad) 32%,transparent)}
+.hidden{display:none!important}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tbl{overflow-x:auto;padding:6px 8px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+
+/* login */
+#auth{min-height:100%;display:grid;place-items:center;padding-block:32px}
+#auth::before,#auth::after{content:"";position:fixed;border-radius:50%;filter:blur(80px);opacity:.34;z-index:-1;pointer-events:none;animation:drift 16s ease-in-out infinite alternate}
+#auth::before{width:320px;height:320px;background:#0891b2;top:6%;left:-90px}
+#auth::after{width:360px;height:360px;background:#7c3aed;bottom:4%;right:-110px;animation-duration:20s}
+.auth-box{width:100%;max-width:410px;padding:28px 24px;border-radius:26px;border:1px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(140deg,color-mix(in srgb,var(--accent) 70%,transparent),var(--line) 40%,color-mix(in srgb,var(--accent2) 70%,transparent)) border-box;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.auth-box h1{font-size:32px;margin-bottom:4px;background:var(--tgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs{display:flex;gap:4px;background:rgba(5,9,18,.6);padding:4px;border-radius:14px;margin:18px 0 6px;border:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:10px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--grad);color:#fff}
+.link{background:none;border:0;color:var(--accent);padding:0;font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+
+/* shell */
+#app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding-block:12px;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bar);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.burger{width:44px;height:44px;border:1px solid var(--line);background:var(--surface);border-radius:14px;display:grid;place-items:center;box-shadow:inset 0 1px 0 var(--hi)}
+.burger span,.burger span::before,.burger span::after{display:block;width:18px;height:2px;background:var(--fg);border-radius:2px;position:relative;content:""}
+.burger span::before{position:absolute;top:-6px}.burger span::after{position:absolute;top:6px}
+.top h2{font-size:19px;flex:1}
+main{flex:1;min-height:0;overflow-y:auto;padding-block:18px;max-width:980px;width:100%;margin:0 auto}
+.scrim{position:fixed;inset:0;background:rgba(2,5,12,.66);backdrop-filter:blur(3px);z-index:20}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(310px,86vw);background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 90%,var(--accent2)),var(--surface) 38%);border-right:1px solid var(--line);z-index:21;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));transform:translateX(-100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow)}
+.drawer.open{transform:none}
+.drawer .who{padding:14px;margin-bottom:12px;border-radius:16px;background:rgba(5,9,18,.45);border:1px solid var(--line)}
+.drawer nav{flex:1;display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+.drawer nav button{text-align:left;background:none;border:0;padding:12px 14px;border-radius:13px;font-weight:500;transition:background .15s}
+.drawer nav button:hover{background:var(--surface2)}
+.drawer nav button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 20%,transparent),color-mix(in srgb,var(--accent2) 14%,transparent));color:var(--accent);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.drawer footer{border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.drawer footer a{color:var(--accent);text-decoration:none;font-weight:600}
+
+/* dashboard */
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat b{font-family:"Space Grotesk";font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums;background:var(--tgrad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.bar{height:9px;background:rgba(5,9,18,.7);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grad);border-radius:99px;box-shadow:0 0 14px color-mix(in srgb,var(--accent) 60%,transparent)}
+
+/* chat */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 160px);height:calc(100dvh - 160px);min-height:360px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px}
+.m{max-width:88%;padding:11px 15px;border-radius:20px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.m.user{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:6px;box-shadow:0 12px 26px -14px color-mix(in srgb,var(--accent2) 90%,transparent)}
+.m.assistant{align-self:flex-start;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-bottom-left-radius:6px;box-shadow:inset 0 1px 0 var(--hi)}
+.chat-head{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.chat-head label{margin:0}
+.chat-head select{max-width:260px;width:auto;border-radius:99px;padding:8px 14px;font-weight:500}
+.composer{display:flex;gap:4px;align-items:flex-end;margin-top:10px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:24px;padding:6px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent),var(--shadow)}
+.composer textarea{border:0;background:transparent;box-shadow:none;resize:none;min-height:44px;max-height:140px;padding:11px 8px;border-radius:0}
+.composer textarea:focus{box-shadow:none}
+.composer .ic{border:0;background:transparent;border-radius:16px;box-shadow:none;color:var(--muted)}
+.composer .ic:hover{background:var(--surface2);transform:none;filter:none;color:var(--fg)}
+.composer .btn:not(.ic){border-radius:17px;height:44px;padding:0 20px}
+.ic{padding:0;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.on,.composer .ic.on{background:var(--bad);color:#fff}
+.plus-wrap{position:relative}
+.plus-menu{position:absolute;bottom:54px;left:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:5px;min-width:180px;z-index:6}
+.plus-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 12px;border-radius:11px}
+.plus-menu button:hover{background:var(--surface2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 8px;font-size:12px;max-width:100%}
+.chip img{width:28px;height:28px;object-fit:cover;border-radius:8px}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.chip button{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;padding:0 4px}
+.m img{max-width:160px;border-radius:12px;display:block;margin-top:6px}
+.m .att{font-size:12px;opacity:.85;margin-top:4px}
+
+/* langganan */
+.plan{display:flex;flex-direction:column;gap:9px;position:relative}
+.plan .price{font-family:"Space Grotesk";font-size:32px;font-weight:700;letter-spacing:-.02em}
+.plan.cur{border:1px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--grad) border-box;box-shadow:0 0 34px -10px color-mix(in srgb,var(--accent) 60%,transparent),var(--shadow)}
+.plan:nth-child(2)::after{content:"Populer";position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--grad);color:#fff;padding:3px 10px;border-radius:99px}
+.plan:nth-child(3){border-color:color-mix(in srgb,var(--warn) 50%,var(--line))}
+.plan:nth-child(3) .price{background:linear-gradient(135deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.qrbox{display:grid;place-items:center;gap:12px;text-align:center}
+.qrimg{background:#fff;padding:14px;border-radius:18px;display:inline-block;box-shadow:0 0 40px -8px color-mix(in srgb,var(--accent) 60%,transparent)}
+.qrimg img{display:block;max-width:240px;width:100%}
+.section{margin-top:22px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sub-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.sub-tabs button{white-space:nowrap}
+pre{background:rgba(5,9,18,.6);border:1px solid var(--line);border-radius:13px;padding:12px;overflow-x:auto;font-size:12px}
+code{background:rgba(5,9,18,.6);border-radius:6px;padding:1px 5px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--surface2);color:var(--fg);border:1px solid var(--line);padding:11px 18px;border-radius:15px;z-index:50;max-width:90vw;box-shadow:var(--shadow);animation:rise .25s both}
+.logo{width:44px;height:44px;flex:none;display:block;filter:drop-shadow(0 6px 16px color-mix(in srgb,var(--accent) 45%,transparent))}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.brand .logo{width:50px;height:50px}
+.brand-sm{display:flex;align-items:center;gap:10px}
+.brand-sm .logo{width:34px;height:34px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="boot" style="padding-block:40px" class="muted">Memuat…</section>
+
+<!-- Login -->
+<section id="auth" class="hidden">
+  <div class="auth-box card">
+    <div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="var(--accent)"/><path d="M14 35 24 12l10 23M18.5 27h11" fill="none" stroke="var(--accent-fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 9v8M32 13h8" stroke="var(--accent-fg)" stroke-width="2.5" stroke-linecap="round"/></svg><h1 style="margin:0">Admin</h1></div>
+    <div class="muted">Masuk khusus admin.</div>
+    <div class="tabs hidden"><button id="tab-in" class="on">Masuk</button><button id="tab-up">Daftar</button></div>
+    <form id="auth-form" novalidate>
+      <div id="name-wrap" class="hidden"><label for="a-name">Nama</label><input id="a-name" autocomplete="name"></div>
+      <label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email">
+      <label for="a-pass">Password</label><input id="a-pass" type="password" autocomplete="current-password">
+      <div id="a-err" class="err"></div>
+      <button class="btn" style="width:100%" id="a-submit">Masuk</button>
+    </form>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <button class="link" id="a-reset">Lupa password?</button>
+    </div>
+    <div id="a-info" class="ok" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- App -->
+<section id="app" class="hidden">
+  <header class="top">
+    <button class="burger" id="burger" aria-label="Buka menu"><span></span></button>
+    <h2 id="title">Ringkasan</h2>
+    <span id="role-badge" class="badge"></span>
+  </header>
+  <main id="view"><div id="a-body"></div></main>
+</section>
+
+<div id="scrim" class="scrim hidden"></div>
+<aside id="drawer" class="drawer" aria-label="Navigasi">
+  <div class="who"><div class="brand-sm" style="margin-bottom:10px"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="var(--accent)"/><path d="M14 35 24 12l10 23M18.5 27h11" fill="none" stroke="var(--accent-fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 9v8M32 13h8" stroke="var(--accent-fg)" stroke-width="2.5" stroke-linecap="round"/></svg><b style="font-family:'Space Grotesk';font-size:18px">AIPromax Admin</b></div><b id="d-name"></b><div class="muted" id="d-email" style="font-size:13px;overflow-wrap:anywhere"></div></div>
+  <nav id="nav"></nav>
+  <footer>
+    <a id="gh" href="/">Kembali ke aplikasi</a>
+    <span>AIPromax Admin</span>
+  </footer>
+</aside>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,setPersistence,inMemoryPersistence,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+const fmtDate = (t) => t ? new Date(t).toLocaleString("id-ID", {dateStyle: "medium", timeStyle: "short"}) : "-";
+const fmtDay = (t) => t ? new Date(t).toLocaleDateString("id-ID", {dateStyle: "medium"}) : "-";
+function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+
+let auth, user, me, chatMsgs = [], pollTimer, tickTimer, view = "dashboard";
+
+const AUTH_ERR = {
+  "auth/invalid-email": "Format email tidak valid.",
+  "auth/missing-password": "Password belum diisi.",
+  "auth/invalid-credential": "Email atau password salah.",
+  "auth/user-not-found": "Akun tidak ditemukan.",
+  "auth/wrong-password": "Password salah.",
+  "auth/email-already-in-use": "Email sudah terdaftar. Silakan masuk.",
+  "auth/weak-password": "Password minimal 6 karakter.",
+  "auth/too-many-requests": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+  "auth/network-request-failed": "Koneksi internet bermasalah.",
+  "auth/requires-recent-login": "Demi keamanan, masukkan password saat ini lalu coba lagi.",
+};
+const aerr = (e) => AUTH_ERR[e.code] || "Terjadi kesalahan. Coba lagi.";
+
+async function api(path, opts = {}) {
+  const token = user ? await user.getIdToken() : "";
+  const r = await fetch("/api/" + path, {
+    method: opts.method || "GET",
+    headers: {"Content-Type": "application/json", Authorization: "Bearer " + token},
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Permintaan gagal (" + r.status + ")");
+  return d;
+}
+
+// ---------- boot ----------
+(async function boot() {
+  let cfg;
+  try { cfg = await (await fetch("/api/config")).json(); } catch {}
+  if (!cfg || !cfg.firebase) {
+    $("#boot").innerHTML = "<div class='card'><b>Firebase belum dikonfigurasi.</b><p class='muted'>Isi <code>FIREBASE_WEB_CONFIG</code> di Environment Variables Vercel lalu Redeploy.</p></div>";
+    return;
+  }
+  auth = getAuth(initializeApp(cfg.firebase));
+  await setPersistence(auth, inMemoryPersistence); // tanpa localStorage / sessionStorage
+  onAuthStateChanged(auth, async (u) => {
+    user = u;
+    $("#boot").classList.add("hidden");
+    if (!u) { $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); me = null; return; }
+    $("#auth").classList.add("hidden");
+    try { await loadMe(); } catch (e) { toast(e.message); await signOut(auth); return; }
+    if (!me.profile.isAdmin) { toast("Akun ini bukan admin."); await signOut(auth); return; }
+    $("#app").classList.remove("hidden");
+    buildNav(); aTab("ov");
+  });
+})();
+
+async function loadMe() {
+  me = await api("me");
+  $("#d-name").textContent = me.profile.name;
+  $("#d-email").textContent = me.profile.email;
+  $("#role-badge").textContent = "Admin";
+}
+
+// ---------- auth ----------
+let mode = "in";
+function setMode(m) {
+  mode = m;
+  $("#tab-in").classList.toggle("on", m === "in"); $("#tab-up").classList.toggle("on", m === "up");
+  $("#name-wrap").classList.toggle("hidden", m === "in");
+  $("#a-submit").textContent = m === "in" ? "Masuk" : "Buat akun";
+  $("#a-pass").autocomplete = m === "in" ? "current-password" : "new-password";
+  $("#a-err").textContent = ""; $("#a-info").textContent = "";
+}
+$("#tab-in").onclick = () => setMode("in"); $("#tab-up").onclick = () => setMode("up");
+$("#auth-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const email = $("#a-email").value.trim(), pass = $("#a-pass").value;
+  $("#a-err").textContent = ""; $("#a-info").textContent = "";
+  $("#a-submit").disabled = true;
+  try {
+    if (mode === "in") await signInWithEmailAndPassword(auth, email, pass);
+    else {
+      const name = $("#a-name").value.trim();
+      if (!name) throw {code: "x", message: "name"};
+      const c = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(c.user, {displayName: name});
+    }
+  } catch (er) { $("#a-err").textContent = er.message === "name" ? "Nama belum diisi." : aerr(er); }
+  $("#a-submit").disabled = false;
+};
+$("#a-reset").onclick = async () => {
+  const email = $("#a-email").value.trim();
+  $("#a-err").textContent = ""; $("#a-info").textContent = "";
+  if (!email) { $("#a-err").textContent = "Isi email dulu, lalu klik Lupa password."; return; }
+  try { await sendPasswordResetEmail(auth, email); $("#a-info").textContent = "Link reset password sudah dikirim ke " + email + ". Cek juga folder spam."; }
+  catch (er) { $("#a-err").textContent = aerr(er); }
+};
+
+// ---------- nav admin ----------
+function buildNav() {
+  $("#nav").innerHTML = ATABS.map(([k, l]) => `<button data-k="${k}">${l}</button>`).join("") + `<button data-k="logout" style="color:var(--bad)">Keluar</button>`;
+  $("#nav").onclick = (e) => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; closeDrawer(); if (k === "logout") signOut(auth); else aTab(k); };
+}
+const openDrawer = () => { $("#drawer").classList.add("open"); $("#scrim").classList.remove("hidden"); };
+const closeDrawer = () => { $("#drawer").classList.remove("open"); $("#scrim").classList.add("hidden"); };
+$("#burger").onclick = openDrawer; $("#scrim").onclick = closeDrawer;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+// ---------- admin ----------
+const ATABS = [["ov", "Ringkasan"], ["us", "User"], ["tx", "Transaksi"], ["pl", "Paket"], ["au", "Audit"], ["ts", "Tes koneksi"]];
+async function aTab(t) {
+  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.k === t));
+  $("#title").textContent = Object.fromEntries(ATABS)[t];
+  const body = $("#a-body"); body.onclick = null; body.innerHTML = "<span class='muted'>Memuat…</span>";
+  try {
+    if (t === "ov") {
+      const o = await api("admin/overview");
+      body.innerHTML = `<div class="grid">${[["User", o.users], ["Langganan aktif", o.active], ["Pendapatan", rp(o.revenue)], ["Pesan AI hari ini", o.msgToday], ["Token hari ini", o.tokensToday.toLocaleString("id-ID")]].map(([l, v]) => `<div class="card stat"><span class="muted">${l}</span><b>${v}</b></div>`).join("")}</div>`;
+    } else if (t === "us") {
+      const {users} = await api("admin/users");
+      body.innerHTML = `<div class="card tbl"><table><tr><th>Email</th><th>Role</th><th>Sampai</th><th>Token</th><th>Status</th><th>Aksi</th></tr>${users.map((u) => `<tr><td>${esc(u.email)}${u.isAdmin ? " (admin)" : ""}</td><td><select data-r="${u.uid}" style="width:auto">${["user", "pro", "premium"].map((r) => `<option ${u.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></td><td>${u.role === "user" ? "-" : fmtDay(u.expiresAt)}</td><td>${(u.tokensTotal || 0).toLocaleString("id-ID")}</td><td>${u.blocked ? "<span class='badge expired'>Diblokir</span>" : "Aktif"}</td><td><button class="btn ghost sm" data-s="${u.uid}">Terapkan role (30 hari)</button> <button class="btn ${u.blocked ? "" : "danger"} sm" data-b="${u.uid}" data-v="${u.blocked ? 0 : 1}">${u.blocked ? "Buka blokir" : "Blokir"}</button></td></tr>`).join("")}</table></div>`;
+      body.onclick = async (e) => {
+        const d = e.target.dataset; if (!d) return;
+        try {
+          if (d.s) { await api("admin/user", {method: "POST", body: {uid: d.s, role: body.querySelector(`[data-r="${d.s}"]`).value, days: 30}}); toast("Role diubah."); aTab("us"); }
+          if (d.b) { await api("admin/user", {method: "POST", body: {uid: d.b, blocked: d.v === "1"}}); toast("Status akun diubah."); aTab("us"); }
+        } catch (er) { toast(er.message); }
+      };
+    } else if (t === "tx") {
+      const {payments} = await api("admin/payments");
+      body.innerHTML = `<div class="card tbl"><table><tr><th>Waktu</th><th>Email</th><th>Paket</th><th>Nominal</th><th>Status</th></tr>${payments.map((p) => `<tr><td>${fmtDate(p.createdAt)}</td><td>${esc(p.email)}</td><td>${esc(p.plan)}</td><td>${rp(p.amount)}</td><td><span class="badge ${p.status}">${esc(p.status)}</span></td></tr>`).join("")}</table></div>`;
+    } else if (t === "pl") {
+      const {plans} = await api("admin/plans");
+      body.innerHTML = `<p class="muted">Ubah harga, limit pesan per hari, masa aktif (hari), dan daftar model tiap paket. Format JSON. <code>extra</code> = model tambahan dengan limit sendiri.</p><textarea id="pl-t" rows="18" style="font-family:monospace;font-size:12px">${esc(JSON.stringify(plans, null, 2))}</textarea><div class="row" style="margin-top:10px"><button class="btn" id="pl-s">Simpan paket</button></div>`;
+      $("#pl-s").onclick = async () => { try { await api("admin/plans", {method: "POST", body: {plans: JSON.parse($("#pl-t").value)}}); toast("Paket disimpan."); } catch (e) { toast(e.message); } };
+    } else if (t === "au") {
+      const r = await api("admin/audit");
+      body.innerHTML = `<h3 style="margin-bottom:8px">Aksi admin</h3><div class="card tbl"><table><tr><th>Waktu</th><th>Admin</th><th>Aksi</th><th>Detail</th></tr>${r.audit.map((a) => `<tr><td>${fmtDate(a.ts)}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td>${esc(JSON.stringify(a.detail))}</td></tr>`).join("") || "<tr><td colspan=4 class='muted'>Belum ada.</td></tr>"}</table></div>
+      <h3 style="margin:16px 0 8px">Pemakaian token AI</h3><div class="card tbl"><table><tr><th>Waktu</th><th>User</th><th>Model</th><th>Masuk</th><th>Keluar</th><th>Total</th></tr>${r.usage.map((a) => `<tr><td>${fmtDate(a.ts)}</td><td>${esc(a.email)}</td><td>${esc(a.model)}</td><td>${a.prompt}</td><td>${a.completion}</td><td>${a.total}</td></tr>`).join("") || "<tr><td colspan=6 class='muted'>Belum ada.</td></tr>"}</table></div>`;
+    } else if (t === "ts") {
+      body.innerHTML = `<button class="btn" id="ts-go">Jalankan tes koneksi</button><div id="ts-out" class="section"></div>`;
+      $("#ts-go").onclick = async () => {
+        $("#ts-out").textContent = "Menguji…";
+        try {
+          const r = await api("admin/test");
+          const lamp = (x) => `<span class="badge ${x.ok ? "paid" : "expired"}">${x.ok ? "OK" : "Gagal"}</span>`;
+          $("#ts-out").innerHTML = `<div class="grid">
+            <div class="card"><b>Firebase</b> ${lamp(r.firebase)}<div class="muted">${r.firebase.ok ? r.firebase.ms + " ms" : esc(r.firebase.error)}</div></div>
+            <div class="card"><b>Payment gateway</b> ${lamp(r.gateway)}<div class="muted">${r.gateway.error ? esc(r.gateway.error) : "HTTP " + r.gateway.status + " · " + r.gateway.ms + " ms<br>" + esc(r.gateway.note)}</div></div>
+            <div class="card"><b>AI</b> ${lamp(r.ai)}<div class="muted">${r.ai.error ? esc(r.ai.error) : r.ai.ms + " ms · " + r.ai.models + " model"}</div></div></div>
+            ${r.aiUsage ? `<h3 style="margin:16px 0 8px">Kuota penyedia AI (/usage)</h3><pre>${esc(JSON.stringify(r.aiUsage, null, 2))}</pre>` : ""}`;
+        } catch (e) { $("#ts-out").textContent = e.message; }
+      };
+    }
+  } catch (e) { body.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+</script>
+</body>
+</html>

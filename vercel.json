@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/admin", "destination": "/api/index?page=admin" },
+    { "source": "/", "destination": "/api/index?page=home" },
+    { "source": "/api/:path*", "destination": "/api/index?r=:path*" }
+  ],
+  "functions": { "api/index.js": { "maxDuration": 60 } }
+}
